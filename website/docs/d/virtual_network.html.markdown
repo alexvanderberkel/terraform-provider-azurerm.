@@ -35,6 +35,7 @@ output "virtual_network_id" {
 * `address_space` - The list of address spaces used by the virtual network.
 * `dns_servers` - The list of DNS servers used by the virtual network.
 * `guid` - The GUID of the virtual network.
+* `ip_address_pool` - The IP address pool to be linked to the virtual network.
 * `subnets` - The list of name of the subnets that are attached to this virtual network.
 * `vnet_peerings` - A mapping of name - virtual network id of the virtual network peerings.
 * `vnet_peerings_addresses` - A list of virtual network peerings IP addresses.

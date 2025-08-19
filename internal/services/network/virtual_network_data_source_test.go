@@ -27,12 +27,13 @@ func TestAccDataSourceVirtualNetwork_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("name").HasValue(name),
 				check.That(data.ResourceName).Key("location").HasValue(azure.NormalizeLocation(data.Locations.Primary)),
 				check.That(data.ResourceName).Key("dns_servers.0").HasValue("10.0.0.4"),
-				check.That(data.ResourceName).Key("address_space.0").HasValue("10.0.0.0/16"),
+				check.That(data.ResourceName).Key("address_space.0").HasValue("10.0.0.0/16"),       
 				check.That(data.ResourceName).Key("subnets.0").HasValue("subnet1"),
 			),
 		},
 	})
 }
+
 
 func TestAccDataSourceVirtualNetwork_peering(t *testing.T) {
 	data := acceptance.BuildTestData(t, "data.azurerm_virtual_network", "test")
