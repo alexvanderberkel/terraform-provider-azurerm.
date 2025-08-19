@@ -27,35 +27,13 @@ func TestAccDataSourceVirtualNetwork_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("name").HasValue(name),
 				check.That(data.ResourceName).Key("location").HasValue(azure.NormalizeLocation(data.Locations.Primary)),
 				check.That(data.ResourceName).Key("dns_servers.0").HasValue("10.0.0.4"),
-				check.That(data.ResourceName).Key("address_space.0").HasValue("10.0.0.0/16"),
-        check.That(data.ResourceName).Key("ip_address_pool.0").HasValue("10.0.0.0/16"),
+				check.That(data.ResourceName).Key("address_space.0").HasValue("10.0.0.0/16"),       
 				check.That(data.ResourceName).Key("subnets.0").HasValue("subnet1"),
 			),
 		},
 	})
 }
 
-func TestAccDataSourceVirtualNetwork_ip_address_pool(t *testing.T) {
-	data := acceptance.BuildTestData(t, "data.azurerm_virtual_network", "test")
-	r := VirtualNetworkDataSource{}
-
-	id := fmt.Sprintf("acctestvnet-1-%d", data.RandomInteger)
-  number_of_ip_addresses := fmt.Sprintf("acctestvnet-1-%d", data.RandomInteger)
-
-	data.DataSourceTest(t, []acceptance.TestStep{
-		{
-			Config: r.peering(data),
-		},
-		{
-			Config: r.peeringWithDataSource(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).Key("id").HasValue(id),
-        check.That(data.ResourceName).Key("number_of_ip_addresses").HasValue(number_of_ip_addresses),
-
-			),
-		},
-	})
-}
 
 func TestAccDataSourceVirtualNetwork_peering(t *testing.T) {
 	data := acceptance.BuildTestData(t, "data.azurerm_virtual_network", "test")
