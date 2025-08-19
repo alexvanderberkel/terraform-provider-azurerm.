@@ -57,6 +57,14 @@ func dataSourceVirtualNetwork() *pluginsdk.Resource {
 				},
 			},
 
+			"ip_address_pool": {
+				Type:     pluginsdk.TypeList,
+				Computed: true,
+				Elem: &pluginsdk.Schema{
+					Type: pluginsdk.TypeString,
+				},
+			},			
+
 			"guid": {
 				Type:     pluginsdk.TypeString,
 				Computed: true,
@@ -123,6 +131,12 @@ func dataSourceVnetRead(d *pluginsdk.ResourceData, meta interface{}) error {
 					return fmt.Errorf("setting `dns_servers`: %v", err)
 				}
 			}
+
+			if as := props.AddressSpace; as != nil {
+				if err := d.Set("ip_address_pool", utils.FlattenStringSlice(as.IpAddressPool)); err != nil {
+					return fmt.Errorf("setting `ip_address_pool`: %v", err)
+				}
+			}		
 
 			if err := d.Set("subnets", flattenVnetSubnetsNames(props.Subnets)); err != nil {
 				return fmt.Errorf("setting `subnets`: %v", err)
