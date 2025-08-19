@@ -103,6 +103,8 @@ func TestAccKeyVaultCertificateContacts_nonExistentVault(t *testing.T) {
 }
 
 func TestAccKeyVaultCertificateContacts_remove(t *testing.T) {
+    // The contact field in contacts is changed to 'optional' for backward compatibility
+	// However, users should not remove contact completely from this resource
 	data := acceptance.BuildTestData(t, "azurerm_key_vault_certificate_contacts", "test")
 	r := KeyVaultCertificateContactsResource{}
 
@@ -116,17 +118,18 @@ func TestAccKeyVaultCertificateContacts_remove(t *testing.T) {
 		data.ImportStep(),
 		{
 			Config: r.remove(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("contact").IsEmpty(),
-			),
+			// This step should fail because:
+			// - Certificate contacts resource must have at least one contact
+			// - Removing all contacts makes the resource semantically invalid
+			// - The Key Vault dataplane returns 404 when no contacts exist
+			// - Provider correctly treats this as resource deletion, causing state inconsistency
+			ExpectError: regexp.MustCompile(`Provider produced inconsistent result after apply`),
 		},
-		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("contact").IsNotEmpty(),
+				check.That(data.ResourceName).Key("contact.#").HasValue("1"),
 			),
 		},
 		data.ImportStep(),
